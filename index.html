@@ -8,9 +8,9 @@
 <style>
   /* 色は、ここを直せば全体が変わる */
   :root {
-    --main: #1f4a43; --main-dark: #163731; --ink: #202a2b; --sub: #566263;
-    --paper: #eff1ef; --white: #fff; --line: #c9d0cd; --soft: #e4ebe7;
-    --red: #a63232; --rose: #eac5c9; --navy: #2c4a6e;
+    --main: #17305c; --main-dark: #0f2142; --ink: #1b2434; --sub: #535d70;
+    --paper: #f3f4f7; --white: #fff; --line: #c8cfdc; --soft: #e6eaf3;
+    --red: #b3302f; --gold: #e0ae2c; --gold-dark: #c99a1c; --gold-pale: #fff4d2; --on-gold: #2b1f00;
     --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
   }
   * { box-sizing: border-box; }
@@ -33,8 +33,8 @@
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
   .btn:active { background: var(--soft); }
-  .btn.primary { background: var(--main); border-color: var(--main); color: #fff; font-size: 20px; letter-spacing: .08em; }
-  .btn.primary:active { background: var(--main-dark); }
+  .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-size: 20px; letter-spacing: .08em; }
+  .btn.primary:active { background: var(--gold-dark); }
   .btn.small { min-height: 44px; font-size: 15px; padding: 8px 14px; }
   .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
 
@@ -47,7 +47,8 @@
   .topbar { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
   .topbar .btn { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; }
   .topbar .btn:active { background: var(--main-dark); }
-  h1 { color: #fff; margin: 6px 0 20px; font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: .12em; padding-left: .12em; text-align: center; }
+  h1 { color: #fff; margin: 2px 0 18px; font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: .12em; padding-left: .12em; text-align: center; }
+  h1::after { content: ""; display: block; width: 56px; height: 3px; margin: 10px auto 0; background: var(--gold); }
   .group { margin-bottom: 16px; }
   .group h2 { font-size: 14px; margin: 0 0 6px; color: var(--sub); font-weight: 600; }
   /* 選ぶボタンは、すきまなくつなげて1本に見せる */
@@ -84,14 +85,14 @@
     width: 220px; max-width: 100%; height: 72px; text-align: center; font-family: inherit; font-size: 40px; font-weight: 600;
     letter-spacing: 6px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff;
   }
-  #codeInput:focus { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px rgba(31,74,67,.18); }
+  #codeInput:focus { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px rgba(23,48,92,.2); }
   .enter-msg { min-height: 34px; margin: 12px 0 14px; font-size: 18px; font-weight: 600; color: var(--main); }
   .enter-msg.ng { color: var(--red); }
   .btn:disabled { opacity: .4; cursor: default; }
 
   /* ---------- カウントダウン ---------- */
   #countdown { align-items: center; justify-content: center; background: var(--main); }
-  #countNum { font-family: var(--serif); font-size: 150px; font-weight: 500; color: #fff; }
+  #countNum { font-family: var(--serif); font-size: 150px; font-weight: 500; color: var(--gold); }
   #countNum.pop { animation: pop .8s ease-out; }
   @keyframes pop { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: .85; } }
 
@@ -115,11 +116,11 @@
   .board text.right { text-anchor: end; }
   .board text.bad { fill: var(--red); }
   .board text.target { fill: var(--main); }
-  .board .arrow { stroke: #8b9896; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .board .arrow { stroke: #8793ab; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .board .line { stroke: var(--ink); fill: none; stroke-linecap: round; }
-  .board .prime { fill: var(--rose); }
-  .board .now { fill: var(--soft); stroke: var(--main); stroke-width: 2.5; }
-  .board .wait { fill: #fff; stroke: #9aa6a3; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .board .prime { fill: #f0c44f; }
+  .board .now { fill: var(--gold-pale); stroke: var(--main); stroke-width: 2.5; }
+  .board .wait { fill: #fff; stroke: #95a0b5; stroke-width: 1.5; stroke-dasharray: 5 4; }
 
   /* 最後の答え */
   .answer {
@@ -130,41 +131,41 @@
   .answer .sp { white-space: pre; }
   .answer .cell {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
-    min-width: 1.5em; height: 1.4em; padding: 0 .12em; border: 2.5px solid var(--main); border-radius: 4px; background: var(--soft);
+    min-width: 1.5em; height: 1.4em; padding: 0 .12em; border: 2.5px solid var(--main); border-radius: 4px; background: var(--gold-pale);
   }
   .answer .up { font-size: .62em; transform: translateY(-.65em); margin-left: .08em; }
   .answer .bad { color: var(--red); }
 
-  .pad-card { flex: none; display: flex; }
+  .pad-card { flex: none; display: flex; background: var(--main); border-radius: 8px; padding: 8px; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 7px; flex: 1; }
   .key {
-    border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink);
-    font-size: 27px; font-weight: 500; min-height: 54px; padding: 0;
+    border: none; border-radius: 6px; background: var(--white); color: var(--main);
+    font-size: 27px; font-weight: 600; min-height: 52px; padding: 0;
     user-select: none; -webkit-user-select: none;
   }
-  .key:active, .key.press { background: #d3ded9; }
-  .key.fn { background: var(--soft); color: var(--main); font-weight: 600; }
-  .key.fn:active, .key.fn.press { background: #c5d3cd; }
-  .key[data-key="enter"] { background: var(--main); border-color: var(--main); color: #fff; }
-  .key[data-key="enter"]:active, .key[data-key="enter"].press { background: var(--main-dark); }
+  .key:active, .key.press { background: #cbd5e8; }
+  .key.fn { background: #b9c5dc; color: var(--main); font-weight: 600; }
+  .key.fn:active, .key.fn.press { background: #9fafcc; }
+  .key[data-key="enter"] { background: var(--gold); color: var(--on-gold); }
+  .key[data-key="enter"]:active, .key[data-key="enter"].press { background: var(--gold-dark); }
 
   /* 〇× */
   .mark { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 20; }
   .mark.show { display: flex; }
   .mark span { font-size: min(56vw, 56vh); line-height: 1; font-weight: 400; }
-  .mark.ok span { color: rgba(166,50,50,.8); }
-  .mark.ng span { color: rgba(44,74,110,.8); }
+  .mark.ok span { color: rgba(204,48,46,.85); }
+  .mark.ng span { color: rgba(23,48,92,.8); }
 
   /* ---------- 終わりの画面 ---------- */
   .result-title { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: .06em; color: var(--main); margin: 6px 0 6px; }
   .result-cond { font-size: 16px; color: var(--sub); margin-bottom: 14px; }
   .result-time { font-size: 64px; font-weight: 500; margin: 10px 0; font-variant-numeric: tabular-nums; }
-  .new-rec { display: inline-block; font-size: 17px; font-weight: 600; letter-spacing: .1em; color: var(--red); border: 1px solid var(--red); border-radius: 4px; padding: 4px 14px; }
+  .new-rec { display: inline-block; font-size: 17px; font-weight: 600; letter-spacing: .1em; color: var(--on-gold); background: #f0c44f; border-radius: 4px; padding: 5px 16px; }
   .result-best { font-size: 17px; margin: 12px 0 20px; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
   .result-btns { display: grid; gap: 10px; }
 
   /* ---------- やめる確認 ---------- */
-  .modal { position: fixed; inset: 0; background: rgba(20,30,28,.55); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+  .modal { position: fixed; inset: 0; background: rgba(10,20,42,.6); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
   .modal.show { display: flex; }
   .modal .card { max-width: 360px; text-align: center; }
   .modal p { font-size: 20px; font-weight: 600; margin: 8px 0 18px; }
@@ -176,7 +177,7 @@
     .play-wrap { flex-direction: row; gap: 1.5vw; }
     .play-wrap.pad-left { flex-direction: row-reverse; }
     .q-card { flex: 1.3 1 0; padding: 1.5vh 1.2vw; }
-    .pad-card { flex: 1 1 0; min-width: 0; }
+    .pad-card { flex: 1 1 0; min-width: 0; padding: 1.6vh 1vw; }
     .pad { gap: 1.4vh; }
     .key { min-height: 0; font-size: min(7vh, 3.6vw); }
     .q-count, .q-time { font-size: clamp(15px, min(3.4vh, 1.9vw), 28px); }
@@ -209,7 +210,7 @@
   .copyright { margin: 14px 0 0; font-size: 12px; color: var(--sub); text-align: center; flex: none; width: 100%; }
   .key.fn { font-size: 19px; }
   @media (max-height: 640px) and (orientation: portrait) { .key { min-height: 44px; } .answer { height: 50px; } }
-  .key:disabled { opacity: .35; cursor: default; }
+  .key:disabled { background: #2a4370; color: #8b9cc0; cursor: default; }
   @media (min-width: 701px), (orientation: landscape) {
     .key.fn { font-size: min(5vh, 2.3vw); }
     .answer { font-size: clamp(22px, min(6.5vh, 3.2vw), 56px); height: 2.1em; }
@@ -248,7 +249,7 @@
     <summary>このアプリについて</summary>
     <dl>
       <dt>どんなアプリ？</dt><dd>素因数分解を、「サクランボ算」と「すだれ算」のどちらかで練習するアプリです。最後は 2²×3²×5 のように、指数を使った形で答えます。</dd>
-      <dt>サクランボ算の使い方</dt><dd>光っている□に、上の数を分ける1つ目の数を入れて「決定」を押します（どう分けてもかまいません。1は使えません）。入れた素数のほかに入る数がないときは、「決定」を押さなくても次へ進みます。次に、もう片方の数を入れます。素数はピンクになります。全部ピンクになるまで分けます。</dd>
+      <dt>サクランボ算の使い方</dt><dd>光っている□に、上の数を分ける1つ目の数を入れて「決定」を押します（どう分けてもかまいません。1は使えません）。入れた素数のほかに入る数がないときは、「決定」を押さなくても次へ進みます。次に、もう片方の数を入れます。素数は金色になります。全部金色になるまで分けます。</dd>
       <dt>すだれ算の使い方</dt><dd>左の□に、割り切れる素数（2・3・5・7・11・13・17・19）を入れます。どの順番で割ってもかまいません。次に、割った答えを下の□に入れます。答えが素数になったら終わりです。</dd>
       <dt>最後の答えの書き方</dt><dd>小さい素数から順に入れます。同じ素数が2個以上あるときは、右上に小さい□が出るので、個数を入れます。「×」は自動で出ます。</dd>
       <dt>みんなで同じ問題を解くには</dt><dd>「みんなで」の「番号を作る」で4けたの番号を出します。ほかの人が「番号を入れる」で同じ番号を入れると、同じ問題が同じ順番で出ます。解き方は一人ずつ選べます。</dd>
