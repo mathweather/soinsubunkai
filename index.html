@@ -3,15 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1124">
 <title>素因数分解｜サクランボ算とすだれ算の練習</title>
 <meta name="description" content="素因数分解を、サクランボ算とすだれ算の2つの解き方で練習できるアプリ。答えは指数を使った形まで書きます。3つのレベル。同じ番号を入れると、みんなで同じ問題を解けます。">
 <style>
   /* 色は、ここを直せば全体が変わる */
   :root {
-    --main: #17305c; --main-dark: #0f2142; --ink: #1b2434; --sub: #535d70;
-    --paper: #f3f4f7; --white: #fff; --line: #c8cfdc; --soft: #e6eaf3;
-    --red: #b3302f; --gold: #e0ae2c; --gold-dark: #c99a1c; --gold-pale: #fff4d2; --on-gold: #2b1f00;
+    --main: #f0cd6e; --main-dark: #1d2b52; --ink: #f3f6fc; --sub: #a7b4d0;
+    --paper: #0a1124; --white: #121c37; --line: #2f3e66; --soft: #1d2b52;
+    --red: #ff8a80; --gold: #e7b93a; --gold-dark: #c99a1c; --gold-pale: #2f2a1c; --on-gold: #1d1500;
     --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+    --num: "DIN Alternate", "Bahnschrift", "Roboto", "Hiragino Sans", "Meiryo", sans-serif;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -36,19 +39,27 @@
   .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-size: 20px; letter-spacing: .08em; }
   .btn.primary:active { background: var(--gold-dark); }
   .btn.small { min-height: 44px; font-size: 15px; padding: 8px 14px; }
-  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.danger { background: #c93a36; border-color: #c93a36; color: #fff; }
 
   /* ---------- 最初の画面 ---------- */
-  #start { flex-direction: column; align-items: center; background: linear-gradient(var(--main) 216px, transparent 216px); }
+  #start { flex-direction: column; align-items: center; }
   .card {
     background: var(--white); border: 1px solid var(--line); border-radius: 8px; width: 100%; max-width: 640px;
     padding: 20px 18px;
   }
   .topbar { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-  .topbar .btn { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; }
+  .topbar .btn { background: transparent; border-color: var(--line); color: var(--ink); }
   .topbar .btn:active { background: var(--main-dark); }
-  h1 { color: #fff; margin: 2px 0 18px; font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: .12em; padding-left: .12em; text-align: center; }
-  h1::after { content: ""; display: block; width: 56px; height: 3px; margin: 10px auto 0; background: var(--gold); }
+  /* 題名と、数が素数に分かれていく図 */
+  .hero { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 14px; }
+  .hero svg { flex: none; width: min(34vw, 230px); }
+  .hero path { stroke: #7f8fb8; stroke-width: 1.6; fill: none; }
+  .hero text { font-family: var(--num); font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+  .hero .p { fill: var(--gold); }
+  .hero .halo { fill: var(--gold); opacity: .16; }
+  .hero .pt { fill: var(--on-gold); }
+  h1 { color: var(--ink); margin: 0; font-family: var(--serif); font-weight: 600; font-size: min(9.8vw, 44px); line-height: 1.2; letter-spacing: .04em; white-space: nowrap; }
+  h1::after { content: ""; display: block; width: 100%; height: 2px; margin-top: 12px; background: linear-gradient(90deg, var(--gold), transparent); }
   .group { margin-bottom: 16px; }
   .group h2 { font-size: 14px; margin: 0 0 6px; color: var(--sub); font-weight: 600; }
   /* 選ぶボタンは、すきまなくつなげて1本に見せる */
@@ -63,7 +74,7 @@
   }
   .choice:first-child { border-left: none; border-radius: 5px 0 0 5px; }
   .choice:last-child { border-radius: 0 5px 5px 0; }
-  .choice.on { background: var(--main); color: #fff; font-weight: 600; }
+  .choice.on { background: var(--gold-pale); color: var(--main); font-weight: 600; box-shadow: inset 0 0 0 2px var(--gold); }
   #whoChoices .choice { min-height: 54px; font-size: 19px; }
   .best-box {
     border-top: 1px solid var(--line); padding: 14px 0 0; text-align: center;
@@ -79,20 +90,23 @@
   #code, #enter, #result { flex-direction: column; align-items: center; justify-content: center; }
   .center { text-align: center; }
   .center h2 { font-size: 20px; color: var(--ink); font-weight: 600; margin: 4px 0 12px; }
-  .code-num { font-size: 48px; font-weight: 600; color: var(--main); letter-spacing: 8px; padding-left: 8px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .code-num { font-family: var(--num); font-size: 52px; font-weight: 600; color: var(--main); letter-spacing: 8px; padding-left: 8px; margin: 6px 0; font-variant-numeric: tabular-nums; }
   .cond { font-size: 17px; font-weight: 500; color: var(--sub); margin: 8px 0 16px; }
   #codeInput {
     width: 220px; max-width: 100%; height: 72px; text-align: center; font-family: inherit; font-size: 40px; font-weight: 600;
-    letter-spacing: 6px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff;
+    letter-spacing: 6px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--paper);
   }
-  #codeInput:focus { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px rgba(23,48,92,.2); }
+  #codeInput:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(231,185,58,.25); }
   .enter-msg { min-height: 34px; margin: 12px 0 14px; font-size: 18px; font-weight: 600; color: var(--main); }
   .enter-msg.ng { color: var(--red); }
   .btn:disabled { opacity: .4; cursor: default; }
 
   /* ---------- カウントダウン ---------- */
-  #countdown { align-items: center; justify-content: center; background: var(--main); }
-  #countNum { font-family: var(--serif); font-size: 150px; font-weight: 500; color: var(--gold); }
+  #countdown { align-items: center; justify-content: center; }
+  #countNum {
+    display: grid; place-items: center; width: 240px; height: 240px; border: 2px solid var(--gold); border-radius: 50%;
+    font-family: var(--num); font-size: 140px; font-weight: 600; line-height: 1; color: var(--main); box-shadow: 0 0 60px rgba(231,185,58,.22);
+  }
   #countNum.pop { animation: pop .8s ease-out; }
   @keyframes pop { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: .85; } }
 
@@ -105,67 +119,68 @@
   }
   .q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .q-count { font-size: 16px; white-space: nowrap; color: var(--sub); font-variant-numeric: tabular-nums; }
-  .q-count b { font-size: 24px; font-weight: 600; color: var(--ink); }
+  .q-count b { font-family: var(--num); font-size: 26px; font-weight: 600; color: var(--ink); }
   .q-time { font-size: 17px; color: var(--sub); min-width: 76px; padding-right: 6px; text-align: right; font-variant-numeric: tabular-nums; }
   .board { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
   .board svg { display: block; width: 100%; height: 100%; }
   .board text {
-    font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--ink);
+    font-family: var(--num); font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--ink);
     font-variant-numeric: tabular-nums;
   }
   .board text.right { text-anchor: end; }
   .board text.bad { fill: var(--red); }
   .board text.target { fill: var(--main); }
-  .board .arrow { stroke: #8793ab; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .board .line { stroke: var(--ink); fill: none; stroke-linecap: round; }
-  .board .prime { fill: #f0c44f; }
-  .board .now { fill: var(--gold-pale); stroke: var(--main); stroke-width: 2.5; }
-  .board .wait { fill: #fff; stroke: #95a0b5; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .board .arrow { stroke: #7182ac; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .board .line { stroke: #9fb0d6; fill: none; stroke-linecap: round; }
+  .board .prime { fill: var(--gold); stroke: rgba(231,185,58,.2); stroke-width: 9; }
+  .board text.on-prime { fill: var(--on-gold); }
+  .board .now { fill: var(--gold-pale); stroke: var(--gold); stroke-width: 2.5; }
+  .board .wait { fill: none; stroke: #64749c; stroke-width: 1.5; stroke-dasharray: 5 4; }
 
   /* 最後の答え */
   .answer {
-    flex: none; height: 58px; margin-top: 6px; font-size: min(27px, 7vw); font-weight: 600; white-space: nowrap;
+    flex: none; height: 58px; margin-top: 6px; font-family: var(--num); font-size: min(28px, 7vw); font-weight: 600; white-space: nowrap;
     border-top: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
   }
   .answer .sp { white-space: pre; }
   .answer .cell {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
-    min-width: 1.5em; height: 1.4em; padding: 0 .12em; border: 2.5px solid var(--main); border-radius: 4px; background: var(--gold-pale);
+    min-width: 1.5em; height: 1.4em; padding: 0 .12em; border: 2.5px solid var(--gold); border-radius: 4px; background: var(--gold-pale);
   }
   .answer .up { font-size: .62em; transform: translateY(-.65em); margin-left: .08em; }
   .answer .bad { color: var(--red); }
 
-  .pad-card { flex: none; display: flex; background: var(--main); border-radius: 8px; padding: 8px; }
+  .pad-card { flex: none; display: flex; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 7px; flex: 1; }
   .key {
-    border: none; border-radius: 6px; background: var(--white); color: var(--main);
+    border: 1px solid #3a4b7a; border-radius: 8px; background: #1e2c54; color: #fff; font-family: var(--num);
     font-size: 27px; font-weight: 600; min-height: 52px; padding: 0;
     user-select: none; -webkit-user-select: none;
   }
-  .key:active, .key.press { background: #cbd5e8; }
-  .key.fn { background: #b9c5dc; color: var(--main); font-weight: 600; }
-  .key.fn:active, .key.fn.press { background: #9fafcc; }
-  .key[data-key="enter"] { background: var(--gold); color: var(--on-gold); }
+  .key:active, .key.press { background: #3a4f8c; }
+  .key.fn { background: transparent; color: var(--ink); font-family: inherit; font-weight: 600; }
+  .key.fn:active, .key.fn.press { background: var(--soft); }
+  .key[data-key="enter"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
   .key[data-key="enter"]:active, .key[data-key="enter"].press { background: var(--gold-dark); }
 
   /* 〇× */
   .mark { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 20; }
   .mark.show { display: flex; }
   .mark span { font-size: min(56vw, 56vh); line-height: 1; font-weight: 400; }
-  .mark.ok span { color: rgba(204,48,46,.85); }
-  .mark.ng span { color: rgba(23,48,92,.8); }
+  .mark.ok span { color: rgba(255,84,76,.9); }
+  .mark.ng span { color: rgba(110,168,255,.9); }
 
   /* ---------- 終わりの画面 ---------- */
   .result-title { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: .06em; color: var(--main); margin: 6px 0 6px; }
   .result-cond { font-size: 16px; color: var(--sub); margin-bottom: 14px; }
-  .result-time { font-size: 64px; font-weight: 500; margin: 10px 0; font-variant-numeric: tabular-nums; }
-  .new-rec { display: inline-block; font-size: 17px; font-weight: 600; letter-spacing: .1em; color: var(--on-gold); background: #f0c44f; border-radius: 4px; padding: 5px 16px; }
+  .result-time { font-family: var(--num); font-size: 76px; font-weight: 600; margin: 10px 0; font-variant-numeric: tabular-nums; }
+  .new-rec { display: inline-block; font-size: 17px; font-weight: 600; letter-spacing: .1em; color: var(--on-gold); background: var(--gold); border-radius: 4px; padding: 5px 16px; }
   .result-best { font-size: 17px; margin: 12px 0 20px; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
   .result-btns { display: grid; gap: 10px; }
 
   /* ---------- やめる確認 ---------- */
-  .modal { position: fixed; inset: 0; background: rgba(10,20,42,.6); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+  .modal { position: fixed; inset: 0; background: rgba(3,6,16,.75); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
   .modal.show { display: flex; }
   .modal .card { max-width: 360px; text-align: center; }
   .modal p { font-size: 20px; font-weight: 600; margin: 8px 0 18px; }
@@ -177,24 +192,23 @@
     .play-wrap { flex-direction: row; gap: 1.5vw; }
     .play-wrap.pad-left { flex-direction: row-reverse; }
     .q-card { flex: 1.3 1 0; padding: 1.5vh 1.2vw; }
-    .pad-card { flex: 1 1 0; min-width: 0; padding: 1.6vh 1vw; }
+    .pad-card { flex: 1 1 0; min-width: 0; }
     .pad { gap: 1.4vh; }
     .key { min-height: 0; font-size: min(7vh, 3.6vw); }
     .q-count, .q-time { font-size: clamp(15px, min(3.4vh, 1.9vw), 28px); }
     .q-count b { font-size: clamp(20px, min(5vh, 2.8vw), 42px); }
   }
   @media (min-width: 701px) {
-    .topbar, .card, .about-app { max-width: min(760px, 92vw); }
+    .topbar, .hero, .card, .about-app { max-width: min(760px, 92vw); }
     .card { padding: 26px 28px; }
     .modal .card { max-width: 420px; }
     .modal p { font-size: 24px; }
-    h1 { font-size: 40px; }
+    h1 { font-size: 64px; }
     .result-title { font-size: 38px; }
     .result-time { font-size: min(16vh, 100px); }
   }
   @media (max-width: 380px) {
     .choice { font-size: 16px; }
-    h1 { font-size: 30px; }
   }
 
   /* このアプリについて */
@@ -210,7 +224,7 @@
   .copyright { margin: 14px 0 0; font-size: 12px; color: var(--sub); text-align: center; flex: none; width: 100%; }
   .key.fn { font-size: 19px; }
   @media (max-height: 640px) and (orientation: portrait) { .key { min-height: 44px; } .answer { height: 50px; } }
-  .key:disabled { background: #2a4370; color: #8b9cc0; cursor: default; }
+  .key:disabled { background: transparent; border-color: #26335a; color: #6b7aa3; cursor: default; }
   @media (min-width: 701px), (orientation: landscape) {
     .key.fn { font-size: min(5vh, 2.3vw); }
     .answer { font-size: clamp(22px, min(6.5vh, 3.2vw), 56px); height: 2.1em; }
@@ -225,7 +239,17 @@
     <a class="btn small" href="/">← 数学倉庫</a>
     <button class="btn small sub" id="soundBtn" type="button">効果音 オフ</button>
   </div>
-  <h1>素因数分解</h1>
+  <div class="hero">
+    <h1>素因数分解</h1>
+    <svg viewBox="0 0 160 128" aria-hidden="true">
+      <path d="M72 26L42 50M88 26L116 50M108 74L88 96M124 74L140 96"/>
+      <circle class="halo" cx="34" cy="62" r="21"/><circle class="p" cx="34" cy="62" r="15"/>
+      <circle class="halo" cx="82" cy="107" r="21"/><circle class="p" cx="82" cy="107" r="15"/>
+      <circle class="halo" cx="139" cy="107" r="21"/><circle class="p" cx="139" cy="107" r="15"/>
+      <text x="80" y="14" font-size="27">30</text><text x="116" y="62" font-size="25">6</text>
+      <text class="pt" x="34" y="62" font-size="19">5</text><text class="pt" x="82" y="107" font-size="19">2</text><text class="pt" x="139" y="107" font-size="19">3</text>
+    </svg>
+  </div>
   <div class="card">
     <div class="group"><div class="choices c2" id="whoChoices"></div></div>
     <div class="group"><h2>解き方</h2><div class="choices c2" id="methodChoices"></div></div>
@@ -783,7 +807,7 @@ function drawCherry(svg, W, H) {
     }
     const prime = isPrime(v.n);
     if (prime) svg.appendChild(svgEl('circle', { class: 'prime', cx: x, cy: y, r: size / 2 }));
-    svg.appendChild(svgEl('text', { x, y, 'font-size': prime ? size * 0.68 : Math.min(size * 0.8, slot * 0.5), class: v.target ? 'target' : '' }, v.n));
+    svg.appendChild(svgEl('text', { x, y, 'font-size': prime ? size * 0.68 : Math.min(size * 0.8, slot * 0.5), class: prime ? 'on-prime' : v.target ? 'target' : '' }, v.n));
   })(tree);
 }
 
