@@ -234,7 +234,7 @@
     <summary>このアプリについて</summary>
     <dl>
       <dt>どんなアプリ？</dt><dd>素因数分解を、「サクランボ算」と「すだれ算」のどちらかで練習するアプリです。最後は 2²×3²×5 のように、指数を使った形で答えます。</dd>
-      <dt>サクランボ算の使い方</dt><dd>光っている□に、上の数を分ける1つ目の数を入れて「決定」を押します（1は使えません）。割り切れる素数を入れたときは、「決定」を押さなくても次へ進みます。次に、もう片方の数を入れます。素数はピンクになります。全部ピンクになるまで分けます。</dd>
+      <dt>サクランボ算の使い方</dt><dd>光っている□に、上の数を分ける1つ目の数を入れて「決定」を押します（どう分けてもかまいません。1は使えません）。入れた素数のほかに入る数がないときは、「決定」を押さなくても次へ進みます。次に、もう片方の数を入れます。素数はピンクになります。全部ピンクになるまで分けます。</dd>
       <dt>すだれ算の使い方</dt><dd>左の□に、割り切れる素数（2・3・5・7・11・13・17・19）を入れます。どの順番で割ってもかまいません。次に、割った答えを下の□に入れます。答えが素数になったら終わりです。</dd>
       <dt>最後の答えの書き方</dt><dd>小さい素数から順に入れます。同じ素数が2個以上あるときは、右上に小さい□が出るので、個数を入れます。「×」は自動で出ます。</dd>
       <dt>みんなで同じ問題を解くには</dt><dd>「みんなで」の「番号を作る」で4けたの番号を出します。ほかの人が「番号を入れる」で同じ番号を入れると、同じ問題が同じ順番で出ます。解き方は一人ずつ選べます。</dd>
@@ -656,13 +656,20 @@ function miss(shown, keep) {
   }, NG_MS);
 }
 
+// n を分ける数のうち、いま入れた数字の続きになるものがあるか（240で「2」なら20や24があるので true）
+function canGoOn(n, text) {
+  for (let d = 2; d < n; d++) {
+    if (n % d === 0 && String(d).length > text.length && String(d).startsWith(text)) return true;
+  }
+  return false;
+}
 function pressDigit(d) {
   const next = game.buf + d;
   if (game.stage === 'first') {
     if (next === '0' || next.length > 3) return;
     game.buf = next;
     const v = Number(next), n = game.node.n;
-    if (isPrime(v) && v < n && n % v === 0) advance();   // 割り切れる素数なら「決定」なしで進む
+    if (isPrime(v) && v < n && n % v === 0 && !canGoOn(n, next)) advance();   // その素数しか入らないなら「決定」なしで進む
     else { render(); playStep(); }
   } else if (game.stage === 'div') {
     if (next === '1') { game.buf = next; render(); playStep(); return; }   // 11〜19の次の数字を待つ
