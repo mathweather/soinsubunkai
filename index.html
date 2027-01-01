@@ -882,7 +882,7 @@ function finish(ms) {
 $('againBtn').addEventListener('click', startSolo);
 $('toStartBtn').addEventListener('click', goStart);
 $('quitBtn').addEventListener('click', () => $('quitModal').classList.add('show'));
-$('quitNo').addEventListener('click', () => $('quitModal').classList.remove('show'));
+$('quitNo').addEventListener('click', () => { $('quitModal').classList.remove('show'); document.activeElement.blur(); });   // つづけるとき、Enterが「やめる」に効かないようにする
 $('quitYes').addEventListener('click', () => { $('quitModal').classList.remove('show'); stopGame(); goStart(); });
 window.addEventListener('resize', render);
 
@@ -905,7 +905,7 @@ document.addEventListener('keydown', e => {
   if (!game.running || $('quitModal').classList.contains('show')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   let k = null;
-  if (e.key === 'Enter') { if (document.activeElement === $('quitBtn')) return; k = 'enter'; }
+  if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') { if (document.activeElement === $('quitBtn')) return; k = 'enter'; }
   else if (e.key === 'Backspace') k = 'del';
   else if (/^[0-9０-９]$/.test(e.key)) k = toDigits(e.key);
   else if (/^(Digit|Numpad)[0-9]$/.test(e.code) && !e.shiftKey) k = e.code.slice(-1);
